@@ -29,6 +29,8 @@ jobs:
           import json
           import os
           from contextlib import redirect_stdout
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
           from io import StringIO
           from pathlib import Path
           from urllib.error import HTTPError, URLError
@@ -54,7 +56,27 @@ jobs:
               raise SystemExit("Could not identify the source post.")
 
           final_rate = rate + 500
-          message = f"نرخ این لحظه‌ی ما برای هر درهم: {final_rate:,} تومان"
+          now = datetime.now(ZoneInfo("Asia/Dubai"))
+          persian_digits = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+          months = (
+              "ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن",
+              "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر",
+          )
+          display_rate = f"{final_rate:,}".replace(",", "٬").translate(persian_digits)
+          display_date = (
+              f"{now.day} {months[now.month - 1]} {now.year}"
+          ).translate(persian_digits)
+          display_time = now.strftime("%H:%M").translate(persian_digits)
+          message = (
+              "🦅  <b>نــرخ درهــم عــقــاب</b>\n"
+              "━━━━━━━━━━━━━━━━\n\n"
+              "       🇦🇪  ۱ درهم امارات\n\n"
+              f"         <b>{display_rate} تومان</b>\n\n"
+              "━━━━━━━━━━━━━━━━\n"
+              f"🗓 {display_date}  •  🕒 {display_time}\n"
+              "                  به وقت دبی\n\n"
+              "             @eagleaed"
+          )
 
           saved = state.read_text(encoding="utf-8").split() if state.exists() else []
           if saved and int(post_id) <= int(saved[0]):
@@ -73,7 +95,7 @@ jobs:
 
           request = Request(
               f"https://api.telegram.org/bot{token}/sendMessage",
-              data=json.dumps({"chat_id": "@eagleaed", "text": message}).encode("utf-8"),
+              data=json.dumps({"chat_id": "@eagleaed", "text": message, "parse_mode": "HTML"}).encode("utf-8"),
               headers={"Content-Type": "application/json"},
           )
           try:
