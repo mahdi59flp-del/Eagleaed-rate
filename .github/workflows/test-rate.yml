@@ -75,7 +75,9 @@ jobs:
               "━━━━━━━━━━━━━━━━\n"
               f"🗓 {display_date}  •  🕒 {display_time}\n"
               "                  به وقت دبی\n\n"
-              "             @eagleaed"
+              "             @eagleaed\n\n"
+              "پیشرفت از قدم‌های کوچکِ هر روز میاد.\n"
+              "<b>مستر فوراور</b>"
           )
 
           saved = state.read_text(encoding="utf-8").split() if state.exists() else []
