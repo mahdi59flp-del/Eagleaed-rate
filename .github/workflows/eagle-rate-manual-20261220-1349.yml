@@ -1,0 +1,65 @@
+name: Eagle rate manual 2026-12-20 1349
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/eagle-rate-manual-20261220-1349.yml'
+permissions: {}
+concurrency:
+  group: publish-dirham-rate
+  cancel-in-progress: false
+jobs:
+  publish-manual:
+    if: ${{ github.run_attempt == '1' && github.event.head_commit.message == 'Publish one authorized manual Eagle rate at 81000 on 2026-12-20' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send the one authorized manual rate
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError, URLError
+          token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          if not token:
+              raise SystemExit("Telegram credential unavailable; not sent.")
+          now = datetime.now(ZoneInfo("Asia/Dubai"))
+          persian = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+          stamp = now.strftime("%H:%M").translate(persian)
+          if now.date().isoformat() != "2026-12-20":
+              raise SystemExit("Manual rate expired; not sent.")
+          body = (
+              "🦅 <b>نرخ درهم عقاب</b>\n"
+              "━━━━━━━━━━━━━━━━\n\n"
+              "🇦🇪 ۱ درهم امارات\n"
+              "<b>۸۱٬۰۰۰ تومان</b>\n\n"
+              "اعلام دستی • ۲۰ دسامبر ۲۰۲۶\n"
+              f"🕒 {stamp} به وقت دبی\n"
+              "@eagleaed\n\n"
+              "پیشرفت از قدم‌های کوچکِ هر روز میاد.\n"
+              "<b>مستر فوراور</b>"
+          )
+          request = Request(
+              f"https://api.telegram.org/bot{token}/sendMessage",
+              data=json.dumps({"chat_id": "@eagleaed", "text": body, "parse_mode": "HTML"}).encode(),
+              headers={"Content-Type": "application/json"},
+          )
+          try:
+              with urlopen(request, timeout=20) as res:
+                  result = json.load(res)
+          except HTTPError as ex:
+              raise SystemExit(f"Telegram HTTP {ex.code}; no retry.") from None
+          except (URLError, TimeoutError):
+              raise SystemExit("Telegram delivery uncertain; do not retry.") from None
+          item = result.get("result") or {}
+          if not result.get("ok") or not isinstance(item.get("message_id"), int):
+              raise SystemExit("Telegram did not provide a message receipt; do not retry.")
+          if (item.get("chat") or {}).get("username", "").lower() != "eagleaed":
+              raise SystemExit("Unexpected channel on receipt; do not retry.")
+          print("Telegram confirmed: https://t.me/eagleaed/" + str(item["message_id"]))
+          PY
