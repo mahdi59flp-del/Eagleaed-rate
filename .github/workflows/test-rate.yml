@@ -68,16 +68,13 @@ jobs:
           ).translate(persian_digits)
           display_time = now.strftime("%H:%M").translate(persian_digits)
           message = (
-              "🦅  <b>نــرخ درهــم عــقــاب</b>\n"
-              "━━━━━━━━━━━━━━━━\n\n"
-              "       🇦🇪  ۱ درهم امارات\n\n"
-              f"         <b>{display_rate} تومان</b>\n\n"
+              f"قیمت درهم امارات {display_rate} تومان\n"
               "━━━━━━━━━━━━━━━━\n"
               f"🗓 {display_date}  •  🕒 {display_time}\n"
-              "                  به وقت دبی\n\n"
-              "             @eagleaed\n\n"
+              "به وقت دبی\n\n"
+              "@eagleaed\n\n"
               "پیشرفت از قدم‌های کوچکِ هر روز میاد.\n"
-              "<b>مستر فوراور</b>"
+              "مستر فوراور"
           )
 
           saved = state.read_text(encoding="utf-8").split() if state.exists() else []
