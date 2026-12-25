@@ -1,0 +1,13 @@
+name: Candidate rate guard offline tests
+on:
+  push:
+    branches:
+      - candidate/verified-rate-guard-20261225
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest -v test_verified_rate_guard
